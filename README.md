@@ -9,14 +9,14 @@
 <div align="center">
 
 ### Interface principale
-![Rustify - Interface Principale](./Screenshot_1.png)
+![Rustify - Interface Principale](./Screenshot_3.png)
 
 <br/>
 
-### Overlay Déplaçable
-|  |  |
+### Détails & Éléments d'interface
+| Lecteur / Vinyle | Pochettes & Vues |
 | :---: | :---: |
-| ![Aperçu Lecteur](./Screenshot_3.png) | ![Aperçu Vues](./Screenshot_2.png) |
+| ![Aperçu Lecteur](./Screenshot_1.png) | ![Aperçu Vues](./Screenshot_2.png) |
 
 </div>
 
@@ -93,3 +93,38 @@ npm run tauri dev
 ```powershell
 npm run tauri build
 ```
+
+---
+
+## 📝 Liste des fonctionnalités (Backlog)
+
+### Phase 1 — MVP & Améliorations (Implémenté)
+- [x] Scan et import récursif de la bibliothèque musicale.
+- [x] Extraction des tags audio (`lofty`).
+- [x] Base de données locale SQLite (`rusqlite` WAL mode).
+- [x] Moteur audio Rust via thread dédié (`rodio`).
+- [x] Extraction et affichage des pochettes d'albums (`read_cover`).
+- [x] Système de favoris (Pistes, Albums, Artistes).
+- [x] Statistiques d'écoute avancées & Historique.
+- [x] Prévention multi-instances (*Single Instance*).
+- [x] Sélection dynamique des périphériques audio.
+
+### Phase 2 — Évolutions futures
+- [ ] Auto-enchaînement via callbacks `sink` au lieu du polling.
+- [ ] Synchronization bidirectionnelle du scan (détection/purge des fichiers supprimés avec confirmation).
+- [ ] Surveillance multi-dossiers incrémentale (`mtime`).
+- [ ] Reconstitution / Réordonnancement par Drag & Drop des playlists et de la queue.
+- [ ] Raccourcis clavier globaux (Media Keys de l'OS).
+- [ ] Égaliseur logiciel / Normalisation du volume (ReplayGain).
+
+---
+
+## 🔧 Correctifs majeurs & Choix techniques
+
+### 1. Gestion Thread-safe du moteur audio (`cpal::Stream` non-Send)
+- **Problème** : `rodio::OutputStream` utilise `cpal::platform::Stream` qui est `!Send`. Le placer directement dans `Mutex<Player>` bloquait la compilation Tauri (`E0277`).
+- **Solution** : Le moteur audio est exécuté dans son propre thread dédié créé via `player::spawn_player_thread()`. Les commandes frontend communiquent via `Sender<PlayerCommand>` et lisent un état partagé `Arc<Mutex<PlayerState>>`.
+
+### 2. Isolation du watcher Vite (`EBUSY` sur Windows)
+- **Problème** : Chokidar (Vite) bloquait les DLLs verrouillées par Cargo dans `src-tauri/target/`.
+- **Solution** : Ajout de `server.watch.ignored: ['**/src-tauri/**']` dans `vite.config.ts`.
