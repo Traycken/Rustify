@@ -128,3 +128,7 @@ npm run tauri build
 ### 2. Isolation du watcher Vite (`EBUSY` sur Windows)
 - **Problème** : Chokidar (Vite) bloquait les DLLs verrouillées par Cargo dans `src-tauri/target/`.
 - **Solution** : Ajout de `server.watch.ignored: ['**/src-tauri/**']` dans `vite.config.ts`.
+
+## Licence
+
+Projet sous licence [MIT](LICENSE).
